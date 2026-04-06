@@ -6,12 +6,27 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddCors();
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblyContaining<Application.Activities.Queries.GetActivityList.Handler>();
+});
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<Application.Core.MappingProfiles>());
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
     opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 var app = builder.Build();
+
+app.UseCors(x => x
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithOrigins(
+        "http://localhost:3000",
+        "https://localhost:3000"
+    )
+);
 
 app.MapControllers();
 
